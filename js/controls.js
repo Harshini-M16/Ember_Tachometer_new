@@ -6,20 +6,23 @@
  */
 
 class InteractiveMachinery {
-  constructor(canvas, config) {
+  constructor(canvas, config, player = null) {
     this.canvas = canvas;
     this.config = config;
+    this.player = player;
     this.mouseX = -1;
     this.mouseY = -1;
 
     this.switches = [
-      { id: "left_damper", label: "LEFT DAMPER", x: 315, y: 495, w: 30, h: 36, active: true },
+      { id: "left_damper", label: "LEFT DAMPER", x: 315, y: 495, w: 30, h: 36, active: true, mirrorId: "right_damper" },
       { id: "center_bellows", label: "BELLOWS LEVER", x: 625, y: 412, w: 30, h: 36, active: false },
-      { id: "right_damper", label: "RIGHT DAMPER", x: 935, y: 495, w: 30, h: 36, active: true },
+      { id: "right_damper", label: "RIGHT DAMPER", x: 935, y: 495, w: 30, h: 36, active: true, mirrorId: "left_damper" },
       { id: "loft_valve", label: "EXHAUST VALVE", x: 625, y: 176, w: 30, h: 36, active: false },
+      { id: "mirror_link", label: "MIRROR LINK", x: 485, y: 412, w: 30, h: 36, active: true },
     ];
 
     this._bindMouse();
+    this._bindKeyboard();
   }
 
   _toLogicalCoords(clientX, clientY) {
@@ -53,9 +56,45 @@ class InteractiveMachinery {
 
       const target = this._getHoveredSwitch();
       if (target) {
-        target.active = !target.active;
+        this.toggleSwitch(target);
       }
     });
+  }
+
+  _bindKeyboard() {
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "f" || e.key === "F" || e.key === "Enter") {
+        const nearby = this._getNearbySwitch();
+        if (nearby) {
+          this.toggleSwitch(nearby);
+        }
+      }
+    });
+  }
+
+  toggleSwitch(sw) {
+    sw.active = !sw.active;
+    const mirrorLink = this.switches.find((s) => s.id === "mirror_link");
+    if (mirrorLink && mirrorLink.active && sw.mirrorId) {
+      const paired = this.switches.find((s) => s.id === sw.mirrorId);
+      if (paired) {
+        paired.active = sw.active;
+      }
+    }
+  }
+
+  _getNearbySwitch() {
+    if (!this.player) return null;
+    const px = this.player.x + this.player.w / 2;
+    const py = this.player.y + this.player.h / 2;
+    for (const sw of this.switches) {
+      const sx = sw.x + sw.w / 2;
+      const sy = sw.y + sw.h / 2;
+      if (Math.hypot(px - sx, py - sy) < 64) {
+        return sw;
+      }
+    }
+    return null;
   }
 
   _getHoveredSwitch() {
@@ -74,15 +113,17 @@ class InteractiveMachinery {
 
   render(ctx) {
     const hovered = this._getHoveredSwitch();
+    const nearby = this._getNearbySwitch();
 
     for (const sw of this.switches) {
       const isHovered = hovered === sw;
+      const isNearby = nearby === sw;
 
       // Switch housing
       ctx.fillStyle = "#242a38";
       ctx.fillRect(sw.x, sw.y, sw.w, sw.h);
-      ctx.strokeStyle = isHovered ? "#ffb366" : "#4a556e";
-      ctx.lineWidth = isHovered ? 2.5 : 1.5;
+      ctx.strokeStyle = isHovered || isNearby ? "#ffb366" : "#4a556e";
+      ctx.lineWidth = isHovered || isNearby ? 2.5 : 1.5;
       ctx.strokeRect(sw.x, sw.y, sw.w, sw.h);
 
       // Lever arm
@@ -113,15 +154,16 @@ class InteractiveMachinery {
       ctx.arc(cx, sw.y + sw.h - 6, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hover tooltip
-      if (isHovered) {
+      // Hover or nearby keyboard prompt
+      if (isHovered || isNearby) {
         ctx.fillStyle = "rgba(10, 12, 18, 0.85)";
-        ctx.fillRect(cx - 60, sw.y - 26, 120, 20);
+        ctx.fillRect(cx - 66, sw.y - 26, 132, 20);
         ctx.fillStyle = "#f4f1ea";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = "11px monospace";
-        ctx.fillText(`${sw.label}: ${sw.active ? "ON" : "OFF"}`, cx, sw.y - 16);
+        const prefix = isNearby ? "[F] " : "";
+        ctx.fillText(`${prefix}${sw.label}: ${sw.active ? "ON" : "OFF"}`, cx, sw.y - 16);
       }
     }
   }

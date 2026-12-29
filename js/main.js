@@ -19,7 +19,7 @@ const environment = new BlacksmithEnvironment(GAME_CONFIG.width, GAME_CONFIG.hei
 const level = new BellowRoomLevel(GAME_CONFIG.width, GAME_CONFIG.height);
 const animations = new AnimationSystem();
 const player = new Player(level);
-const machinery = new InteractiveMachinery(canvas, GAME_CONFIG);
+const machinery = new InteractiveMachinery(canvas, GAME_CONFIG, player);
 const tachometer = new TachometerSystem(machinery);
 const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
 const governor = new ShaftGovernor(tachometer, flywheels);
@@ -61,7 +61,7 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 10: SHAFT SPEED GOVERNOR (Q/E, G=AUTO)`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 11: INTERACTIVE SWITCHES (CLICK OR F)`,
       18,
       16
     );
