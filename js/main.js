@@ -30,7 +30,11 @@ flywheels.setLevel(5);
 hazards.setLevel(5);
 const overload = new OverloadSystem(tachometer, flywheels, hazards, player, GAME_CONFIG);
 const objectives = new ObjectiveSystem(tachometer, machinery, mirrors, overload, GAME_CONFIG);
-machinery.onToggle = (switchId) => mirrors.onSwitchToggled(switchId);
+const hud = new HudSystem(machinery, objectives, overload, GAME_CONFIG);
+machinery.onToggle = (switchId) => {
+  mirrors.onSwitchToggled(switchId);
+  hud.notify(`SWITCH TOGGLED: ${switchId.toUpperCase()}`, 1.4);
+};
 const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
 
 // Animated forge bellows indicator on the center bridge
@@ -67,7 +71,11 @@ engine.registerSystem(governor);
 engine.registerSystem(overload);
 engine.registerSystem(objectives);
 engine.registerSystem({
+  update(dt) {
+    hud.update(dt);
+  },
   render(ctx) {
+    hud.render(ctx, currentLevel);
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
@@ -96,7 +104,7 @@ engine.registerSystem({
     ctx.textBaseline = "middle";
     ctx.font = "12px monospace";
     ctx.fillText(
-      "[1]-[5] Switch Level | [Q]/[E] Shaft Speed | [F]/Click Switches | [G] Auto-Governor | [R] Reposition",
+      "[1]-[5] Level | [Q]/[E] Speed | [F]/Click Switches | [G] Governor | [H] Help",
       GAME_CONFIG.width / 2,
       GAME_CONFIG.height - 22
     );
