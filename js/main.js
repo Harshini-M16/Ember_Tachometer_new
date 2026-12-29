@@ -70,9 +70,22 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 15: PUZZLE & OBJECTIVES`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | LEVEL 1: BLACKSMITH TRAINING ROOM`,
       18,
       16
+    );
+
+    // Training Room guidance banner
+    ctx.fillStyle = "rgba(14, 17, 24, 0.82)";
+    ctx.fillRect(GAME_CONFIG.width / 2 - 360, GAME_CONFIG.height - 34, 720, 24);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "12px monospace";
+    ctx.fillText(
+      "TRAINING: [Q]/[E] Shaft Speed | [F]/Click Switches | Keep both flywheels below 6500 RPM",
+      GAME_CONFIG.width / 2,
+      GAME_CONFIG.height - 22
     );
   },
 });

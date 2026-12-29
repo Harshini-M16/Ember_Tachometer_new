@@ -9,6 +9,7 @@ class CharcoalDraftSystem {
   constructor(player, config) {
     this.player = player;
     this.config = config;
+    this.enabled = false; // Disabled in Level 1 (Training Room)
     this.time = 0;
 
     // Player health state
@@ -32,6 +33,7 @@ class CharcoalDraftSystem {
 
   update(dt) {
     this.time += dt;
+    if (!this.enabled) return;
     if (this.iFrames > 0) this.iFrames = Math.max(0, this.iFrames - dt);
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 2.5);
 
@@ -70,7 +72,8 @@ class CharcoalDraftSystem {
   }
 
   render(ctx) {
-    for (const d of this.drafts) {
+    if (this.enabled) {
+      for (const d of this.drafts) {
       if (d.phase === "warning") {
         const pulse = 0.25 + 0.35 * Math.abs(Math.sin(this.time * 12));
         ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
@@ -99,6 +102,7 @@ class CharcoalDraftSystem {
           ctx.fillRect(sx, sy, 10, 2);
         }
       }
+    }
     }
 
     // Damage screen flash
