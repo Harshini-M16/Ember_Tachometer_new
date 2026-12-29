@@ -21,6 +21,7 @@ const animations = new AnimationSystem();
 const player = new Player(level);
 const machinery = new InteractiveMachinery(canvas, GAME_CONFIG);
 const tachometer = new TachometerSystem(machinery);
+const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
 const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
 
 // Animated forge bellows indicator on the center bridge
@@ -46,6 +47,7 @@ animations.add({
 // Register systems in render/update order
 engine.registerSystem(environment);
 engine.registerSystem(level);
+engine.registerSystem(flywheels);
 engine.registerSystem(machinery);
 engine.registerSystem(animations);
 engine.registerSystem(player);
@@ -57,7 +59,7 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 8: TACHOMETER MECHANISM`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 9: COUPLED FLYWHEEL SYSTEM`,
       18,
       16
     );

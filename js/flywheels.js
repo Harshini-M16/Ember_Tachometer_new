@@ -1,0 +1,146 @@
+/**
+ * G1024 - Ember Tachometer
+ * Phase 9: Coupled Flywheel System
+ * Connected flywheels with individual rotational speeds and
+ * gear-ratio speed transfer calculations.
+ */
+
+class CoupledFlywheelSystem {
+  constructor(tachometer, machinery) {
+    this.tachometer = tachometer;
+    this.machinery = machinery;
+
+    this.wheels = [
+      {
+        id: "primary",
+        label: "PRIMARY",
+        x: 640,
+        y: 315,
+        r: 42,
+        ratio: 1.0,
+        rpm: 0,
+        angle: 0,
+      },
+      {
+        id: "left_bellows",
+        label: "BELLOWS",
+        x: 280,
+        y: 265,
+        r: 32,
+        ratio: 1.31,
+        damperId: "left_damper",
+        rpm: 0,
+        angle: 0,
+      },
+      {
+        id: "right_hammer",
+        label: "HAMMER",
+        x: 1000,
+        y: 265,
+        r: 52,
+        ratio: 0.8,
+        damperId: "right_damper",
+        rpm: 0,
+        angle: 0,
+      },
+    ];
+
+    this.beltOffset = 0;
+  }
+
+  _isSwitchActive(id) {
+    const sw = this.machinery.switches.find((s) => s.id === id);
+    return sw ? sw.active : true;
+  }
+
+  update(dt) {
+    const baseRpm = this.tachometer.rpm;
+
+    for (const w of this.wheels) {
+      let targetRpm = baseRpm * w.ratio;
+      if (w.damperId && !this._isSwitchActive(w.damperId)) {
+        targetRpm *= 0.25; // Damper closed reduces transferred speed
+      }
+
+      // Smooth speed transfer
+      w.rpm += (targetRpm - w.rpm) * Math.min(1, dt * 4);
+
+      // Convert RPM to visual angular velocity (rad/s)
+      const radPerSec = (w.rpm / 60) * 0.15;
+      w.angle = (w.angle + radPerSec * dt) % (Math.PI * 2);
+    }
+
+    this.beltOffset = (this.beltOffset + (baseRpm / 60) * dt * 0.8) % 24;
+  }
+
+  render(ctx) {
+    const primary = this.wheels[0];
+
+    // Draw drive belts connecting primary to secondary flywheels
+    for (let i = 1; i < this.wheels.length; i++) {
+      const target = this.wheels[i];
+      ctx.save();
+      ctx.strokeStyle = "#3a4256";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(primary.x, primary.y - primary.r * 0.65);
+      ctx.lineTo(target.x, target.y - target.r * 0.65);
+      ctx.moveTo(primary.x, primary.y + primary.r * 0.65);
+      ctx.lineTo(target.x, target.y + target.r * 0.65);
+      ctx.stroke();
+
+      // Animated belt motion dashes
+      ctx.strokeStyle = "rgba(255, 140, 60, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 16]);
+      ctx.lineDashOffset = -this.beltOffset;
+      ctx.beginPath();
+      ctx.moveTo(primary.x, primary.y - primary.r * 0.65);
+      ctx.lineTo(target.x, target.y - target.r * 0.65);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw each flywheel
+    for (const w of this.wheels) {
+      ctx.save();
+      ctx.translate(w.x, w.y);
+
+      // Rotating spokes & rim
+      ctx.save();
+      ctx.rotate(w.angle);
+
+      ctx.strokeStyle = "#4b556b";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(0, 0, w.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#697694";
+      ctx.lineWidth = 4;
+      for (let s = 0; s < 6; s++) {
+        const a = (s * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * w.r, Math.sin(a) * w.r);
+        ctx.stroke();
+      }
+
+      // Glowing ember hub
+      ctx.fillStyle = this.tachometer.isRedline() ? "#ef4444" : "#ff6b2b";
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Individual RPM readout
+      ctx.fillStyle = "#cbd5e1";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.font = "600 11px monospace";
+      ctx.fillText(`${w.label}: ${Math.round(w.rpm)} RPM`, 0, w.r + 10);
+
+      ctx.restore();
+    }
+  }
+}
