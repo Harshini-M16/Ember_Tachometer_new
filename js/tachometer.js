@@ -12,6 +12,7 @@ class TachometerSystem {
     this.targetRpm = 1200;
     this.maxRpm = 8000;
     this.redlineRpm = 6500;
+    this.governorMultiplier = 1.0;
     this.time = 0;
 
     // Gauge position (top-right HUD)
@@ -34,7 +35,7 @@ class TachometerSystem {
       }
     }
 
-    this.targetRpm = 1000 + activeHeat * 2100 - (exhaustOpen ? 1600 : 0);
+    this.targetRpm = (1000 + activeHeat * 2100 - (exhaustOpen ? 1600 : 0)) * this.governorMultiplier;
     this.targetRpm = Math.max(400, Math.min(this.maxRpm, this.targetRpm));
 
     // Smooth flywheel inertia

@@ -22,6 +22,7 @@ const player = new Player(level);
 const machinery = new InteractiveMachinery(canvas, GAME_CONFIG);
 const tachometer = new TachometerSystem(machinery);
 const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
+const governor = new ShaftGovernor(tachometer, flywheels);
 const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
 
 // Animated forge bellows indicator on the center bridge
@@ -52,6 +53,7 @@ engine.registerSystem(machinery);
 engine.registerSystem(animations);
 engine.registerSystem(player);
 engine.registerSystem(tachometer);
+engine.registerSystem(governor);
 engine.registerSystem({
   render(ctx) {
     ctx.textAlign = "left";
@@ -59,7 +61,7 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 9: COUPLED FLYWHEEL SYSTEM`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 10: SHAFT SPEED GOVERNOR (Q/E, G=AUTO)`,
       18,
       16
     );
