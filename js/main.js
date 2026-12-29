@@ -16,6 +16,7 @@ const GAME_CONFIG = {
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const environment = new BlacksmithEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
+const level = new BellowRoomLevel(GAME_CONFIG.width, GAME_CONFIG.height);
 
 let lastTimestamp = 0;
 let fps = 0;
@@ -55,13 +56,14 @@ function render() {
   const { width, height } = GAME_CONFIG;
 
   environment.render(ctx);
+  level.render(ctx);
 
   // Top-left debug/status readout
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillStyle = GAME_CONFIG.mutedTextColor;
   ctx.font = "14px monospace";
-  ctx.fillText(`RES: ${width}x${height} | FPS: ${fps} | PHASE 2: BLACKSMITH FORGE`, 18, 16);
+  ctx.fillText(`RES: ${width}x${height} | FPS: ${fps} | PHASE 3: BELLOW ROOM & PLATFORMS`, 18, 16);
 }
 
 /**
