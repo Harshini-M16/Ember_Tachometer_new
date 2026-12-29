@@ -1,13 +1,12 @@
 /**
  * G1024 - Ember Tachometer
- * Phase 1: Project Structure & Canvas Initialization
+ * Phase 4: Game Loop and Rendering System
  */
 
 const GAME_CONFIG = {
   width: 1280,
   height: 720,
   backgroundColor: "#10141d",
-  gridColor: "rgba(255, 255, 255, 0.04)",
   accentColor: "#ff6b2b",
   textColor: "#f4f1ea",
   mutedTextColor: "#8f9bb3",
@@ -15,13 +14,49 @@ const GAME_CONFIG = {
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
 const environment = new BlacksmithEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
 const level = new BellowRoomLevel(GAME_CONFIG.width, GAME_CONFIG.height);
+const animations = new AnimationSystem();
+const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
 
-let lastTimestamp = 0;
-let fps = 0;
-let frameCount = 0;
-let fpsTimer = 0;
+// Animated forge bellows indicator on the center bridge
+animations.add({
+  x: 640,
+  y: 448,
+  scale: 1,
+  update(dt, time) {
+    this.scale = 1 + Math.sin(time * 3.2) * 0.08;
+  },
+  render(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.scale, 2 - this.scale);
+    ctx.fillStyle = "rgba(255, 120, 45, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 46, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  },
+});
+
+// Register systems in render/update order
+engine.registerSystem(environment);
+engine.registerSystem(level);
+engine.registerSystem(animations);
+engine.registerSystem({
+  render(ctx) {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = GAME_CONFIG.mutedTextColor;
+    ctx.font = "14px monospace";
+    ctx.fillText(
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 4: GAME LOOP & RENDERING`,
+      18,
+      16
+    );
+  },
+});
 
 /**
  * Configure canvas resolution and crispness for the current devicePixelRatio.
@@ -33,57 +68,12 @@ function initCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-/**
- * Update game state for the current frame.
- * @param {number} dt - Delta time in seconds.
- */
-function update(dt) {
-  environment.update(dt);
-
-  frameCount += 1;
-  fpsTimer += dt;
-  if (fpsTimer >= 0.5) {
-    fps = Math.round(frameCount / fpsTimer);
-    frameCount = 0;
-    fpsTimer = 0;
-  }
-}
-
-/**
- * Render the game screen.
- */
-function render() {
-  const { width, height } = GAME_CONFIG;
-
-  environment.render(ctx);
-  level.render(ctx);
-
-  // Top-left debug/status readout
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-  ctx.fillStyle = GAME_CONFIG.mutedTextColor;
-  ctx.font = "14px monospace";
-  ctx.fillText(`RES: ${width}x${height} | FPS: ${fps} | PHASE 3: BELLOW ROOM & PLATFORMS`, 18, 16);
-}
-
-/**
- * Main animation loop.
- * @param {number} timestamp
- */
-function gameLoop(timestamp) {
-  if (!lastTimestamp) {
-    lastTimestamp = timestamp;
-  }
-  const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
-  lastTimestamp = timestamp;
-
-  update(dt);
-  render();
-
-  requestAnimationFrame(gameLoop);
-}
-
 window.addEventListener("resize", initCanvas);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+    engine.togglePause();
+  }
+});
 
 initCanvas();
-requestAnimationFrame(gameLoop);
+engine.start();
