@@ -25,6 +25,8 @@ const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
 const governor = new ShaftGovernor(tachometer, flywheels);
 const mirrors = new MirrorPanelSystem();
 const hazards = new CharcoalDraftSystem(player, GAME_CONFIG);
+let currentLevel = 2;
+hazards.enabled = true; // Active in Level 2: Furnace Control Chamber
 const overload = new OverloadSystem(tachometer, flywheels, hazards, player, GAME_CONFIG);
 const objectives = new ObjectiveSystem(tachometer, machinery, mirrors, overload, GAME_CONFIG);
 machinery.onToggle = (switchId) => mirrors.onSwitchToggled(switchId);
@@ -69,21 +71,25 @@ engine.registerSystem({
     ctx.textBaseline = "top";
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
+    const levelTitle =
+      currentLevel === 1
+        ? "LEVEL 1: BLACKSMITH TRAINING ROOM"
+        : "LEVEL 2: FURNACE CONTROL CHAMBER";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | LEVEL 1: BLACKSMITH TRAINING ROOM`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | ${levelTitle}`,
       18,
       16
     );
 
-    // Training Room guidance banner
+    // Level guidance banner
     ctx.fillStyle = "rgba(14, 17, 24, 0.82)";
-    ctx.fillRect(GAME_CONFIG.width / 2 - 360, GAME_CONFIG.height - 34, 720, 24);
+    ctx.fillRect(GAME_CONFIG.width / 2 - 380, GAME_CONFIG.height - 34, 760, 24);
     ctx.fillStyle = "#cbd5e1";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "12px monospace";
     ctx.fillText(
-      "TRAINING: [Q]/[E] Shaft Speed | [F]/Click Switches | Keep both flywheels below 6500 RPM",
+      "[1]/[2] Switch Level | [Q]/[E] Shaft Speed | [F]/Click Switches | [G] Auto-Governor",
       GAME_CONFIG.width / 2,
       GAME_CONFIG.height - 22
     );
@@ -104,6 +110,18 @@ window.addEventListener("resize", initCanvas);
 window.addEventListener("keydown", (e) => {
   if (e.key === "p" || e.key === "P" || e.key === "Escape") {
     engine.togglePause();
+  }
+  if (e.key === "1") {
+    currentLevel = 1;
+    flywheels.setLevel(1);
+    hazards.enabled = false;
+    overload.reset();
+  }
+  if (e.key === "2") {
+    currentLevel = 2;
+    flywheels.setLevel(2);
+    hazards.enabled = true;
+    overload.reset();
   }
 });
 

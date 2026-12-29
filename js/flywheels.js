@@ -9,7 +9,11 @@ class CoupledFlywheelSystem {
   constructor(tachometer, machinery) {
     this.tachometer = tachometer;
     this.machinery = machinery;
+    this.beltOffset = 0;
+    this.setLevel(2);
+  }
 
+  setLevel(levelNum) {
     this.wheels = [
       {
         id: "primary",
@@ -27,14 +31,26 @@ class CoupledFlywheelSystem {
         x: 280,
         y: 265,
         r: 32,
-        ratio: 1.25,
+        ratio: levelNum === 1 ? 1.25 : 1.31,
         damperId: "left_damper",
         rpm: 0,
         angle: 0,
       },
     ];
 
-    this.beltOffset = 0;
+    if (levelNum >= 2) {
+      this.wheels.push({
+        id: "right_hammer",
+        label: "HAMMER",
+        x: 1000,
+        y: 265,
+        r: 52,
+        ratio: 0.8,
+        damperId: "right_damper",
+        rpm: 0,
+        angle: 0,
+      });
+    }
   }
 
   _isSwitchActive(id) {
