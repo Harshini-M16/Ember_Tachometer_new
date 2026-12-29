@@ -15,6 +15,7 @@ const GAME_CONFIG = {
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const environment = new BlacksmithEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
 
 let lastTimestamp = 0;
 let fps = 0;
@@ -36,6 +37,8 @@ function initCanvas() {
  * @param {number} dt - Delta time in seconds.
  */
 function update(dt) {
+  environment.update(dt);
+
   frameCount += 1;
   fpsTimer += dt;
   if (fpsTimer >= 0.5) {
@@ -51,43 +54,14 @@ function update(dt) {
 function render() {
   const { width, height } = GAME_CONFIG;
 
-  // Clear background
-  ctx.fillStyle = GAME_CONFIG.backgroundColor;
-  ctx.fillRect(0, 0, width, height);
-
-  // Subtle reference grid
-  ctx.strokeStyle = GAME_CONFIG.gridColor;
-  ctx.lineWidth = 1;
-  const gridSize = 40;
-  ctx.beginPath();
-  for (let x = gridSize; x < width; x += gridSize) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-  }
-  for (let y = gridSize; y < height; y += gridSize) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-  }
-  ctx.stroke();
-
-  // Center title & Phase 1 status
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  ctx.fillStyle = GAME_CONFIG.accentColor;
-  ctx.font = "700 42px system-ui, -apple-system, sans-serif";
-  ctx.fillText("EMBER TACHOMETER", width / 2, height / 2 - 20);
-
-  ctx.fillStyle = GAME_CONFIG.mutedTextColor;
-  ctx.font = "500 18px system-ui, -apple-system, sans-serif";
-  ctx.fillText("G1024 • Phase 1: Canvas Initialized", width / 2, height / 2 + 24);
+  environment.render(ctx);
 
   // Top-left debug/status readout
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillStyle = GAME_CONFIG.mutedTextColor;
   ctx.font = "14px monospace";
-  ctx.fillText(`RES: ${width}x${height} | FPS: ${fps}`, 18, 16);
+  ctx.fillText(`RES: ${width}x${height} | FPS: ${fps} | PHASE 2: BLACKSMITH FORGE`, 18, 16);
 }
 
 /**
