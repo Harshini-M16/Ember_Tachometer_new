@@ -19,6 +19,7 @@ const environment = new BlacksmithEnvironment(GAME_CONFIG.width, GAME_CONFIG.hei
 const level = new BellowRoomLevel(GAME_CONFIG.width, GAME_CONFIG.height);
 const animations = new AnimationSystem();
 const player = new Player(level);
+const machinery = new InteractiveMachinery(canvas, GAME_CONFIG);
 const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
 
 // Animated forge bellows indicator on the center bridge
@@ -44,6 +45,7 @@ animations.add({
 // Register systems in render/update order
 engine.registerSystem(environment);
 engine.registerSystem(level);
+engine.registerSystem(machinery);
 engine.registerSystem(animations);
 engine.registerSystem(player);
 engine.registerSystem({
@@ -53,7 +55,7 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 5: PLAYER CHARACTER (WASD / ARROWS / SPACE)`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 6: CONTROLS (WASD/SPACE, R=RESET, CLICK SWITCHES)`,
       18,
       16
     );

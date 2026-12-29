@@ -47,6 +47,9 @@ class Player {
         this.keys.jump = true;
         e.preventDefault();
       }
+      if (e.key === "r" || e.key === "R") {
+        this.reposition();
+      }
     });
 
     window.addEventListener("keyup", (e) => {
@@ -56,6 +59,15 @@ class Player {
       if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") this.keys.down = false;
       if (e.key === " ") this.keys.jump = false;
     });
+  }
+
+  reposition() {
+    this.x = 626;
+    this.y = this.level.getBoundaries().floorY - this.h;
+    this.vx = 0;
+    this.vy = 0;
+    this.onLadder = false;
+    this.grounded = true;
   }
 
   _findOverlappingLadder() {
