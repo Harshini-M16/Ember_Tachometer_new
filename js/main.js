@@ -25,9 +25,11 @@ const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
 const governor = new ShaftGovernor(tachometer, flywheels);
 const mirrors = new MirrorPanelSystem();
 const hazards = new CharcoalDraftSystem(player, GAME_CONFIG);
-let currentLevel = 5;
-flywheels.setLevel(5);
-hazards.setLevel(5);
+let currentLevel = 1;
+let unlockedLevel = 1;
+let gameState = "start"; // "start" | "playing" | "paused" | "victory" | "failure"
+flywheels.setLevel(1);
+hazards.setLevel(1);
 const overload = new OverloadSystem(tachometer, flywheels, hazards, player, GAME_CONFIG);
 const objectives = new ObjectiveSystem(tachometer, machinery, mirrors, overload, GAME_CONFIG);
 const hud = new HudSystem(machinery, objectives, overload, GAME_CONFIG);
@@ -73,9 +75,46 @@ engine.registerSystem(objectives);
 engine.registerSystem({
   update(dt) {
     hud.update(dt);
+    if (gameState === "playing") {
+      if (overload.failed || hazards.hp <= 0) {
+        gameState = "failure";
+      } else if (objectives.levelComplete) {
+        gameState = "victory";
+        if (currentLevel >= unlockedLevel && unlockedLevel < 5) {
+          unlockedLevel = currentLevel + 1;
+        }
+      }
+    }
   },
   render(ctx) {
     hud.render(ctx, currentLevel);
+    const { width, height } = GAME_CONFIG;
+
+    if (gameState === "start") {
+      ctx.fillStyle = "rgba(9, 11, 16, 0.86)";
+      ctx.fillRect(0, 0, width, height);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ff6b2b";
+      ctx.font = "700 44px system-ui, sans-serif";
+      ctx.fillText("EMBER TACHOMETER", width / 2, height / 2 - 42);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "16px monospace";
+      ctx.fillText("G1024 • BLACKSMITH FORGE & FLYWHEEL CALIBRATION", width / 2, height / 2 + 4);
+      ctx.fillStyle = "#4ade80";
+      ctx.font = "700 16px monospace";
+      ctx.fillText("PRESS [ENTER] TO START", width / 2, height / 2 + 48);
+    } else if (gameState === "victory") {
+      ctx.fillStyle = "rgba(9, 14, 12, 0.78)";
+      ctx.fillRect(width / 2 - 250, height / 2 + 65, 500, 44);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f4f1ea";
+      ctx.font = "700 14px monospace";
+      const nextText = currentLevel < 5 ? "[N] NEXT LEVEL   |   [R] RESTART LEVEL" : "ALL 5 LEVELS COMPLETE!   |   [R] REPLAY";
+      ctx.fillText(nextText, width / 2, height / 2 + 87);
+    }
+
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
@@ -122,39 +161,39 @@ function initCanvas() {
 }
 
 window.addEventListener("resize", initCanvas);
+function loadLevel(levelNum) {
+  if (levelNum > unlockedLevel) {
+    hud.notify(`LEVEL ${levelNum} LOCKED (COMPLETE LEVEL ${unlockedLevel} FIRST)`, 1.8);
+    return;
+  }
+  currentLevel = levelNum;
+  flywheels.setLevel(levelNum);
+  hazards.setLevel(levelNum);
+  overload.reset();
+  objectives.levelComplete = false;
+  gameState = "playing";
+  hud.notify(`LEVEL ${levelNum} STARTED`, 1.5);
+}
+
 window.addEventListener("keydown", (e) => {
+  if (gameState === "start" && e.key === "Enter") {
+    loadLevel(1);
+    return;
+  }
+  if (gameState === "victory" && (e.key === "n" || e.key === "N") && currentLevel < 5) {
+    loadLevel(currentLevel + 1);
+    return;
+  }
+  if (e.key === "r" || e.key === "R") {
+    loadLevel(currentLevel);
+    return;
+  }
   if (e.key === "p" || e.key === "P" || e.key === "Escape") {
     engine.togglePause();
+    gameState = engine.paused ? "paused" : "playing";
   }
-  if (e.key === "1") {
-    currentLevel = 1;
-    flywheels.setLevel(1);
-    hazards.setLevel(1);
-    overload.reset();
-  }
-  if (e.key === "2") {
-    currentLevel = 2;
-    flywheels.setLevel(2);
-    hazards.setLevel(2);
-    overload.reset();
-  }
-  if (e.key === "3") {
-    currentLevel = 3;
-    flywheels.setLevel(3);
-    hazards.setLevel(3);
-    overload.reset();
-  }
-  if (e.key === "4") {
-    currentLevel = 4;
-    flywheels.setLevel(4);
-    hazards.setLevel(4);
-    overload.reset();
-  }
-  if (e.key === "5") {
-    currentLevel = 5;
-    flywheels.setLevel(5);
-    hazards.setLevel(5);
-    overload.reset();
+  if (e.key >= "1" && e.key <= "5") {
+    loadLevel(Number(e.key));
   }
 });
 
