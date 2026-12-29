@@ -33,8 +33,11 @@ hazards.setLevel(1);
 const overload = new OverloadSystem(tachometer, flywheels, hazards, player, GAME_CONFIG);
 const objectives = new ObjectiveSystem(tachometer, machinery, mirrors, overload, GAME_CONFIG);
 const hud = new HudSystem(machinery, objectives, overload, GAME_CONFIG);
+const sound = new SoundSystem();
 machinery.onToggle = (switchId) => {
   mirrors.onSwitchToggled(switchId);
+  const sw = machinery.switches.find((s) => s.id === switchId);
+  sound.playSwitch(sw ? sw.active : true);
   hud.notify(`SWITCH TOGGLED: ${switchId.toUpperCase()}`, 1.4);
 };
 const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
