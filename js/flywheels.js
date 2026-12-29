@@ -65,6 +65,19 @@ class CoupledFlywheelSystem {
         angle: 0,
       });
     }
+
+    if (levelNum >= 5) {
+      this.wheels.push({
+        id: "overdrive_core",
+        label: "OVERDRIVE",
+        x: 460,
+        y: 155,
+        r: 24,
+        ratio: 1.72,
+        rpm: 0,
+        angle: 0,
+      });
+    }
   }
 
   _isSwitchActive(id) {

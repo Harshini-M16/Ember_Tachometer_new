@@ -35,7 +35,7 @@ class CharcoalDraftSystem {
   setLevel(levelNum) {
     this.levelNum = levelNum;
     this.enabled = levelNum >= 2;
-    const speedMult = levelNum >= 4 ? 1.5 : levelNum >= 3 ? 1.35 : 1.0;
+    const speedMult = levelNum >= 5 ? 1.75 : levelNum >= 4 ? 1.5 : levelNum >= 3 ? 1.35 : 1.0;
     this.drafts[0].speed = 480 * speedMult;
     this.drafts[1].speed = 440 * speedMult;
     this.drafts[2].speed = 520 * speedMult;
