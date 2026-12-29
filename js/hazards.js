@@ -22,6 +22,7 @@ class CharcoalDraftSystem {
     this.drafts = [
       { y: 586, h: 38, dir: 1, phase: "cooldown", timer: 1.5, x: 32, w: 150, speed: 480 },
       { y: 420, h: 36, dir: -1, phase: "cooldown", timer: 3.5, x: config.width - 182, w: 140, speed: 440 },
+      { y: 300, h: 34, dir: 1, phase: "cooldown", timer: 2.5, x: 32, w: 145, speed: 520, minLevel: 4 },
     ];
   }
 
@@ -32,10 +33,12 @@ class CharcoalDraftSystem {
   }
 
   setLevel(levelNum) {
+    this.levelNum = levelNum;
     this.enabled = levelNum >= 2;
-    const speedMult = levelNum >= 3 ? 1.35 : 1.0;
+    const speedMult = levelNum >= 4 ? 1.5 : levelNum >= 3 ? 1.35 : 1.0;
     this.drafts[0].speed = 480 * speedMult;
     this.drafts[1].speed = 440 * speedMult;
+    this.drafts[2].speed = 520 * speedMult;
   }
 
   update(dt) {
@@ -45,6 +48,7 @@ class CharcoalDraftSystem {
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 2.5);
 
     for (const d of this.drafts) {
+      if (d.minLevel && (this.levelNum || 1) < d.minLevel) continue;
       d.timer -= dt;
 
       if (d.phase === "cooldown" && d.timer <= 0) {

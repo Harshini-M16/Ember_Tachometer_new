@@ -25,9 +25,9 @@ const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
 const governor = new ShaftGovernor(tachometer, flywheels);
 const mirrors = new MirrorPanelSystem();
 const hazards = new CharcoalDraftSystem(player, GAME_CONFIG);
-let currentLevel = 3;
-flywheels.setLevel(3);
-hazards.setLevel(3);
+let currentLevel = 4;
+flywheels.setLevel(4);
+hazards.setLevel(4);
 const overload = new OverloadSystem(tachometer, flywheels, hazards, player, GAME_CONFIG);
 const objectives = new ObjectiveSystem(tachometer, machinery, mirrors, overload, GAME_CONFIG);
 machinery.onToggle = (switchId) => mirrors.onSwitchToggled(switchId);
@@ -77,7 +77,9 @@ engine.registerSystem({
         ? "LEVEL 1: BLACKSMITH TRAINING ROOM"
         : currentLevel === 2
           ? "LEVEL 2: FURNACE CONTROL CHAMBER"
-          : "LEVEL 3: MOLTEN MACHINERY HALL";
+          : currentLevel === 3
+            ? "LEVEL 3: MOLTEN MACHINERY HALL"
+            : "LEVEL 4: INFERNAL BELLOW WORKSHOP";
     ctx.fillText(
       `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | ${levelTitle}`,
       18,
@@ -92,7 +94,7 @@ engine.registerSystem({
     ctx.textBaseline = "middle";
     ctx.font = "12px monospace";
     ctx.fillText(
-      "[1]/[2]/[3] Switch Level | [Q]/[E] Shaft Speed | [F]/Click Switches | [G] Auto-Governor",
+      "[1]-[4] Switch Level | [Q]/[E] Shaft Speed | [F]/Click Switches | [G] Auto-Governor",
       GAME_CONFIG.width / 2,
       GAME_CONFIG.height - 22
     );
@@ -130,6 +132,12 @@ window.addEventListener("keydown", (e) => {
     currentLevel = 3;
     flywheels.setLevel(3);
     hazards.setLevel(3);
+    overload.reset();
+  }
+  if (e.key === "4") {
+    currentLevel = 4;
+    flywheels.setLevel(4);
+    hazards.setLevel(4);
     overload.reset();
   }
 });

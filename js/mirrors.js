@@ -13,6 +13,7 @@ class MirrorPanelSystem {
       { id: "mirror_left", switchId: "left_damper", x: 220, y: 170, w: 72, h: 14, angle: 0, targetAngle: 0, steps: 0 },
       { id: "mirror_center", switchId: "center_bellows", x: 640, y: 115, w: 80, h: 14, angle: 0, targetAngle: 0, steps: 0 },
       { id: "mirror_right", switchId: "right_damper", x: 1060, y: 170, w: 72, h: 14, angle: 0, targetAngle: 0, steps: 0 },
+      { id: "mirror_upper", switchId: "upper_bellows", x: 410, y: 145, w: 68, h: 14, angle: 0, targetAngle: 0, steps: 0 },
     ];
   }
 

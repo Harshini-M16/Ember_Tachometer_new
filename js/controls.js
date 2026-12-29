@@ -20,6 +20,7 @@ class InteractiveMachinery {
       { id: "right_damper", label: "RIGHT DAMPER", x: 935, y: 495, w: 30, h: 36, active: true, mirrorId: "left_damper" },
       { id: "loft_valve", label: "EXHAUST VALVE", x: 625, y: 176, w: 30, h: 36, active: false },
       { id: "mirror_link", label: "MIRROR LINK", x: 485, y: 412, w: 30, h: 36, active: true },
+      { id: "upper_bellows", label: "UPPER BELLOWS", x: 240, y: 298, w: 30, h: 36, active: false },
     ];
 
     this._bindMouse();
