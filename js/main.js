@@ -55,7 +55,7 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 6: CONTROLS (WASD/SPACE, R=RESET, CLICK SWITCHES)`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 7: MOVEMENT & COLLISION PHYSICS`,
       18,
       16
     );

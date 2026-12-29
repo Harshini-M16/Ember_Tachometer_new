@@ -50,6 +50,14 @@ class BellowRoomLevel {
       { x: 460, y: 460, w: 360, label: "CENTER BRIDGE" },
       { x: 440, y: 220, w: 400, label: "BELLOW LOFT" },
     ];
+
+    // Solid obstacles: { x, y, w, h, kind: "anvil" | "barrel" | "crate" }
+    this.obstacles = [
+      { x: 410, y: 590, w: 54, h: 40, kind: "anvil" },
+      { x: 810, y: 582, w: 42, h: 48, kind: "barrel" },
+      { x: 250, y: 504, w: 40, h: 36, kind: "crate" },
+      { x: 960, y: 504, w: 40, h: 36, kind: "crate" },
+    ];
   }
 
   getPlatforms() {
@@ -58,6 +66,10 @@ class BellowRoomLevel {
 
   getLadders() {
     return this.ladders;
+  }
+
+  getObstacles() {
+    return this.obstacles;
   }
 
   getBoundaries() {
@@ -86,6 +98,7 @@ class BellowRoomLevel {
     this._drawRoomBoundaries(ctx);
     this._drawLadders(ctx);
     this._drawPlatformsAndLedges(ctx);
+    this._drawObstacles(ctx);
     this._drawPathwayMarkers(ctx);
   }
 
@@ -160,6 +173,34 @@ class BellowRoomLevel {
       ctx.strokeStyle = "#12151c";
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x, p.y, p.w, p.h);
+    }
+  }
+
+  _drawObstacles(ctx) {
+    for (const ob of this.obstacles) {
+      if (ob.kind === "anvil") {
+        // Cast-iron anvil
+        ctx.fillStyle = "#313848";
+        ctx.fillRect(ob.x + 8, ob.y + 18, ob.w - 16, ob.h - 18);
+        ctx.fillStyle = "#485268";
+        ctx.fillRect(ob.x, ob.y + 6, ob.w, 14);
+        ctx.fillStyle = "#626f8c";
+        ctx.fillRect(ob.x + 4, ob.y + 6, ob.w - 8, 3);
+      } else if (ob.kind === "barrel") {
+        // Quenching barrel
+        ctx.fillStyle = "#4a2e1b";
+        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+        ctx.fillStyle = "#2b3242";
+        ctx.fillRect(ob.x, ob.y + 8, ob.w, 5);
+        ctx.fillRect(ob.x, ob.y + ob.h - 13, ob.w, 5);
+      } else {
+        // Iron-bound crate
+        ctx.fillStyle = "#2e3545";
+        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+        ctx.strokeStyle = "#4d5770";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
+      }
     }
   }
 

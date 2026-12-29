@@ -61,6 +61,10 @@ class Player {
     });
   }
 
+  _aabbOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
   reposition() {
     this.x = 626;
     this.y = this.level.getBoundaries().floorY - this.h;
@@ -128,12 +132,37 @@ class Player {
       // Gravity
       this.vy += this.gravity * dt;
 
-      const prevBottom = this.y + this.h;
+      // Horizontal movement + solid obstacle collision
       this.x += this.vx * dt;
+      for (const ob of this.level.getObstacles()) {
+        if (this._aabbOverlap(this, ob)) {
+          if (this.vx > 0) {
+            this.x = ob.x - this.w;
+          } else if (this.vx < 0) {
+            this.x = ob.x + ob.w;
+          }
+          this.vx = 0;
+        }
+      }
+
+      // Vertical movement + platform & obstacle collision
+      const prevBottom = this.y + this.h;
       this.y += this.vy * dt;
 
-      // Platform collision (land on top when falling)
       this.grounded = false;
+      for (const ob of this.level.getObstacles()) {
+        if (this._aabbOverlap(this, ob)) {
+          if (this.vy > 0) {
+            this.y = ob.y - this.h;
+            this.vy = 0;
+            this.grounded = true;
+          } else if (this.vy < 0) {
+            this.y = ob.y + ob.h;
+            this.vy = 0;
+          }
+        }
+      }
+
       if (this.vy >= 0) {
         const newBottom = this.y + this.h;
         for (const p of this.level.getPlatforms()) {
