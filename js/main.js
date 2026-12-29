@@ -24,6 +24,9 @@ const tachometer = new TachometerSystem(machinery);
 const flywheels = new CoupledFlywheelSystem(tachometer, machinery);
 const governor = new ShaftGovernor(tachometer, flywheels);
 const mirrors = new MirrorPanelSystem();
+const hazards = new CharcoalDraftSystem(player, GAME_CONFIG);
+const overload = new OverloadSystem(tachometer, flywheels, hazards, player, GAME_CONFIG);
+const objectives = new ObjectiveSystem(tachometer, machinery, mirrors, overload, GAME_CONFIG);
 machinery.onToggle = (switchId) => mirrors.onSwitchToggled(switchId);
 const engine = new GameEngine(canvas, ctx, GAME_CONFIG);
 
@@ -55,8 +58,11 @@ engine.registerSystem(mirrors);
 engine.registerSystem(machinery);
 engine.registerSystem(animations);
 engine.registerSystem(player);
+engine.registerSystem(hazards);
 engine.registerSystem(tachometer);
 engine.registerSystem(governor);
+engine.registerSystem(overload);
+engine.registerSystem(objectives);
 engine.registerSystem({
   render(ctx) {
     ctx.textAlign = "left";
@@ -64,7 +70,7 @@ engine.registerSystem({
     ctx.fillStyle = GAME_CONFIG.mutedTextColor;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 12: ROTATING MIRROR PANELS`,
+      `RES: ${GAME_CONFIG.width}x${GAME_CONFIG.height} | FPS: ${engine.fps} | PHASE 15: PUZZLE & OBJECTIVES`,
       18,
       16
     );
