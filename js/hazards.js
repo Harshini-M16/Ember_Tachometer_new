@@ -31,6 +31,13 @@ class CharcoalDraftSystem {
     this.damageFlash = 0;
   }
 
+  setLevel(levelNum) {
+    this.enabled = levelNum >= 2;
+    const speedMult = levelNum >= 3 ? 1.35 : 1.0;
+    this.drafts[0].speed = 480 * speedMult;
+    this.drafts[1].speed = 440 * speedMult;
+  }
+
   update(dt) {
     this.time += dt;
     if (!this.enabled) return;

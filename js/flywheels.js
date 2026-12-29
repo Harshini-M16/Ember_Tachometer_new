@@ -14,6 +14,7 @@ class CoupledFlywheelSystem {
   }
 
   setLevel(levelNum) {
+    this.levelNum = levelNum;
     this.wheels = [
       {
         id: "primary",
@@ -45,8 +46,21 @@ class CoupledFlywheelSystem {
         x: 1000,
         y: 265,
         r: 52,
-        ratio: 0.8,
+        ratio: levelNum === 3 ? 0.85 : 0.8,
         damperId: "right_damper",
+        rpm: 0,
+        angle: 0,
+      });
+    }
+
+    if (levelNum >= 3) {
+      this.wheels.push({
+        id: "top_turbine",
+        label: "TURBINE",
+        x: 640,
+        y: 155,
+        r: 26,
+        ratio: 1.55,
         rpm: 0,
         angle: 0,
       });
@@ -144,6 +158,27 @@ class CoupledFlywheelSystem {
       ctx.textBaseline = "top";
       ctx.font = "600 11px monospace";
       ctx.fillText(`${w.label}: ${Math.round(w.rpm)} RPM`, 0, w.r + 10);
+
+      // Secondary mini-tachometer dial in Level 3 for non-primary wheels
+      if (this.levelNum >= 3 && w.id !== "primary") {
+        const dialX = w.r + 22;
+        const dialY = -10;
+        const dialR = 14;
+        const ratio = Math.min(1, w.rpm / this.tachometer.maxRpm);
+        const needleA = Math.PI * 0.75 + Math.PI * 1.5 * ratio;
+        ctx.fillStyle = "rgba(14, 17, 24, 0.9)";
+        ctx.beginPath();
+        ctx.arc(dialX, dialY, dialR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = w.rpm >= this.tachometer.redlineRpm ? "#ef4444" : "#4d5b78";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.strokeStyle = "#ff6b2b";
+        ctx.beginPath();
+        ctx.moveTo(dialX, dialY);
+        ctx.lineTo(dialX + Math.cos(needleA) * (dialR - 3), dialY + Math.sin(needleA) * (dialR - 3));
+        ctx.stroke();
+      }
 
       ctx.restore();
     }
