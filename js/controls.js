@@ -10,6 +10,7 @@ class InteractiveMachinery {
     this.canvas = canvas;
     this.config = config;
     this.player = player;
+    this.onToggle = null;
     this.mouseX = -1;
     this.mouseY = -1;
 
@@ -74,11 +75,14 @@ class InteractiveMachinery {
 
   toggleSwitch(sw) {
     sw.active = !sw.active;
+    if (this.onToggle) this.onToggle(sw.id);
+
     const mirrorLink = this.switches.find((s) => s.id === "mirror_link");
     if (mirrorLink && mirrorLink.active && sw.mirrorId) {
       const paired = this.switches.find((s) => s.id === sw.mirrorId);
       if (paired) {
         paired.active = sw.active;
+        if (this.onToggle) this.onToggle(paired.id);
       }
     }
   }
